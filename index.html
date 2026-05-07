@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Зимова Наукова Планета | Хімія та Ігри</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --snow-white: #ffffff;
+            --ice-blue: #e8f4fc;
+            --frost-blue: #a8d5e5;
+            --winter-blue: #5b9bd5;
+            --deep-blue: #2e5090;
+            --midnight: #1a2a4a;
+            --aurora-green: #7fdbca;
+            --aurora-purple: #b19cd9;
+            --golden-star: #ffd700;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(180deg, var(--midnight) 0%, var(--deep-blue) 50%, var(--winter-blue) 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Сніжинки */
+        .snowflakes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: white;
+            font-size: 1em;
+            animation: fall linear infinite;
+            opacity: 0.8;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10px) rotate(0deg);
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        /* Північне сяйво */
+        .aurora {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(90deg, 
+                transparent 0%,
+                rgba(127, 219, 202, 0.2) 20%,
+                rgba(177, 156, 217, 0.3) 40%,
+                rgba(91, 155, 213, 0.2) 60%,
+                rgba(127, 219, 202, 0.2) 80%,
+                transparent 100%
+            );
+            animation: aurora-wave 8s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes aurora-wave {
+            0%, 100% { transform: translateX(-10%) skewX(-5deg); opacity: 0.5; }
+            50% { transform: translateX(10%) skewX(5deg); opacity: 0.8; }
+        }
+
+        /* Навігація */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(26, 42, 74, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            z-index: 999;
+            border-bottom: 2px solid var(--frost-blue);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--snow-white);
+            font-size: 1.5em;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            font-size: 2em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--frost-blue);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 10px 20px;
+            border-radius: 25px;
+        }
+
+        .nav-links a:hover {
+            color: var(--snow-white);
+            background: rgba(168, 213, 229, 0.2);
+        }
+
+        /* Головний банер */
+        .hero {
+            padding: 150px 20px 80px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero h1 {
+            font-size: 4em;
+            color: var(--snow-white);
+            text-shadow: 0 0 30px rgba(168, 213, 229, 0.5);
+            margin-bottom: 20px;
+            animation: glow 3s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 30px rgba(168, 213, 229, 0.5); }
+            50% { text-shadow: 0 0 50px rgba(168, 213, 229, 0.8), 0 0 80px rgba(177, 156, 217, 0.5); }
+        }
+
+        .hero p {
+            font-size: 1.4em;
+            color: var(--frost-blue);
+            max-width: 800px;
+            margin: 0 auto 40px;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin-top: 40px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 30px 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(168, 213, 229, 0.3);
+        }
+
+        .stat-number {
+            font-size: 3em;
+            font-weight: bold;
+            color: var(--golden-star);
+        }
+
+        .stat-label {
+            color: var(--frost-blue);
+            font-size: 1.1em;
+        }
+
+        /* Секції */
+        .section {
+            padding: 80px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5em;
+            color: var(--snow-white);
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--aurora-green), var(--aurora-purple));
+            margin: 15px auto 0;
+            border-radius: 2px;
+        }
+
+        /* Картки ігор */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .game-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 30px;
+            border: 1px solid rgba(168, 213, 229, 0.2);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .game-card:hover::before {
+            left: 100%;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--aurora-green);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3), 0 0 30px rgba(127, 219, 202, 0.2);
+        }
+
+        .game-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .game-title {
+            font-size: 1.5em;
+            color: var(--snow-white);
+            margin-bottom: 10px;
+        }
+
+        .game-description {
+            color: var(--frost-blue);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .game-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .question-count {
+            background: var(--deep-blue);
+            color: var(--golden-star);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .play-btn {
+            background: linear-gradient(135deg, var(--aurora-green), var(--winter-blue));
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(127, 219, 202, 0.4);
+        }
+
+        /* Калькулятор молярної маси */
+        .calculator-section {
+            background: rgba(26, 42, 74, 0.8);
+            border-radius: 30px;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 50px;
+            border: 2px solid var(--frost-blue);
+        }
+
+        .calculator-input {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .formula-input {
+            flex: 1;
+            padding: 20px 30px;
+            font-size: 1.5em;
+            border: 2px solid var(--frost-blue);
+            border-radius: 15px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .formula-input:focus {
+            border-color: var(--aurora-green);
+            box-shadow: 0 0 20px rgba(127, 219, 202, 0.3);
+        }
+
+        .formula-input::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+
+        .calc-btn {
+            padding: 20px 40px;
+            font-size: 1.2em;
+            background: linear-gradient(135deg, var(--aurora-purple), var(--deep-blue));
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .calc-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(177, 156, 217, 0.4);
+        }
+
+        .result-display {
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .result-formula {
+            font-size: 2em;
+            color: var(--aurora-green);
+            margin-bottom: 10px;
+        }
+
+        .result-mass {
+            font-size: 3em;
+            color: var(--golden-star);
+            font-weight: bold;
+        }
+
+        .result-unit {
+            color: var(--frost-blue);
+            font-size: 1.2em;
+        }
+
+        .element-breakdown {
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .element-item {
+            background: rgba(168, 213, 229, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .element-symbol {
+            font-size: 1.5em;
+            color: var(--aurora-purple);
+            font-weight: bold;
+        }
+
+        .element-mass {
+            color: var(--frost-blue);
+        }
+
+        /* Періодична таблиця мініатюра */
+        .periodic-hint {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+        }
+
+        .periodic-hint h4 {
+            color: var(--frost-blue);
+            margin-bottom: 15px;
+        }
+
+        .common-elements {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .element-btn {
+            background: linear-gradient(135deg, var(--deep-blue), var(--midnight));
+            color: var(--frost-blue);
+            border: 1px solid var(--frost-blue);
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .element-btn:hover {
+            background: var(--frost-blue);
+            color: var(--midnight);
+        }
+
+        /* Модальне вікно гри */
+        .game-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            overflow-y: auto;
+        }
+
+        .game-modal.active {
+            display: block;
+        }
+
+        .modal-content {
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 40px;
+            background: linear-gradient(180deg, var(--midnight) 0%, var(--deep-blue) 100%);
+            border-radius: 30px;
+            border: 2px solid var(--frost-blue);
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2em;
+            color: var(--frost-blue);
+            cursor: pointer;
+            transition: all 0.3s;
+            background: none;
+            border: none;
+        }
+
+        .close-modal:hover {
+            color: var(--snow-white);
+            transform: rotate(90deg);
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .game-header h2 {
+            color: var(--snow-white);
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--aurora-green), var(--aurora-purple));
+            transition: width 0.5s ease;
+        }
+
+        .question-counter {
+            color: var(--frost-blue);
+            font-size: 1.1em;
+        }
+
+        .score-display {
+            color: var(--golden-star);
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .question-box {
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .question-text {
+            font-size: 1.5em;
+            color: var(--snow-white);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .answer-btn {
+            padding: 20px 30px;
+            font-size: 1.1em;
+            background: rgba(168, 213, 229, 0.1);
+            border: 2px solid var(--frost-blue);
+            border-radius: 15px;
+            color: var(--snow-white);
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+        }
+
+        .answer-btn:hover:not(.disabled) {
+            background: rgba(168, 213, 229, 0.2);
+            transform: translateX(10px);
+        }
+
+        .answer-btn.correct {
+            background: rgba(127, 219, 202, 0.3);
+            border-color: var(--aurora-green);
+            animation: pulse-correct 0.5s;
+        }
+
+        .answer-btn.wrong {
+            background: rgba(220, 53, 69, 0.3);
+            border-color: #dc3545;
+            animation: shake 0.5s;
+        }
+
+        @keyframes pulse-correct {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .next-btn {
+            display: none;
+            margin: 30px auto 0;
+            padding: 15px 50px;
+            font-size: 1.2em;
+            background: linear-gradient(135deg, var(--winter-blue), var(--deep-blue));
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .next-btn.visible {
+            display: block;
+        }
+
+        .next-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Результати */
+        .results-screen {
+            display: none;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .results-screen.active {
+            display: block;
+        }
+
+        .results-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+
+        .results-title {
+            font-size: 2.5em;
+            color: var(--snow-white);
+            margin-bottom: 10px;
+        }
+
+        .results-score {
+            font-size: 4em;
+            color: var(--golden-star);
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .results-message {
+            color: var(--frost-blue);
+            font-size: 1.3em;
+            margin-bottom: 30px;
+        }
+
+        .results-details {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .detail-box {
+            background: rgba(255,255,255,0.1);
+            padding: 20px 40px;
+            border-radius: 15px;
+        }
+
+        .detail-number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .detail-number.correct-num { color: var(--aurora-green); }
+        .detail-number.wrong-num { color: #dc3545; }
+
+        .detail-label {
+            color: var(--frost-blue);
+        }
+
+        .restart-btn {
+            padding: 20px 60px;
+            font-size: 1.3em;
+            background: linear-gradient(135deg, var(--aurora-green), var(--winter-blue));
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(127, 219, 202, 0.4);
+        }
+
+        /* Таблиця лідерів */
+        .leaderboard {
+            background: rgba(26, 42, 74, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            margin: 50px auto;
+        }
+
+        .leaderboard h3 {
+            color: var(--snow-white);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .leader-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .leader-rank {
+            font-size: 1.5em;
+            width: 50px;
+            text-align: center;
+        }
+
+        .leader-rank.gold { color: #ffd700; }
+        .leader-rank.silver { color: #c0c0c0; }
+        .leader-rank.bronze { color: #cd7f32; }
+
+        .leader-name {
+            flex: 1;
+            color: var(--snow-white);
+            font-size: 1.1em;
+        }
+
+        .leader-score {
+            color: var(--golden-star);
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        /* Зимові факти */
+        .facts-carousel {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .fact-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 40px;
+            border: 1px solid var(--frost-blue);
+        }
+
+        .fact-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .fact-text {
+            font-size: 1.3em;
+            color: var(--snow-white);
+            line-height: 1.8;
+        }
+
+        .fact-source {
+            color: var(--frost-blue);
+            margin-top: 20px;
+            font-style: italic;
+        }
+
+        .fact-nav {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .fact-nav-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--deep-blue);
+            border: 2px solid var(--frost-blue);
+            color: var(--frost-blue);
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .fact-nav-btn:hover {
+            background: var(--frost-blue);
+            color: var(--midnight);
+        }
+
+        /* Футер */
+        .footer {
+            background: rgba(26, 42, 74, 0.95);
+            padding: 50px 20px;
+            margin-top: 80px;
+            border-top: 2px solid var(--frost-blue);
+            position: relative;
+            z-index: 10;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+        }
+
+        .footer-section h4 {
+            color: var(--snow-white);
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .footer-section p,
+        .footer-section a {
+            color: var(--frost-blue);
+            line-height: 2;
+            text-decoration: none;
+            display: block;
+        }
+
+        .footer-section a:hover {
+            color: var(--snow-white);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(168, 213, 229, 0.2);
+            color: var(--frost-blue);
+        }
+
+        /* Адаптивність */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5em; }
+            .nav-links { display: none; }
+            .hero-stats { flex-direction: column; gap: 20px; }
+            .calculator-input { flex-direction: column; }
+            .answers-grid { grid-template-columns: 1fr; }
+            .modal-content { margin: 20px; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Сніжинки -->
+    <div class="snowflakes" id="snowflakes"></div>
+    
+    <!-- Північне сяйво -->
+    <div class="aurora"></div>
+
+    <!-- Навігація -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <span class="logo-icon">❄️</span>
+                <span>Зимова Наукова Планета</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#games">🎮 Ігри</a></li>
+                <li><a href="#calculator">🧪 Калькулятор</a></li>
+                <li><a href="#facts">❄️ Факти про зиму</a></li>
+                <li><a href="#leaderboard">🏆 Рейтинг</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Головний банер -->
+    <section class="hero">
+        <h1>❄️ Зимова Наукова Планета 🔬</h1>
+        <p>Найбільша колекція освітніх ігор з хімії та цікавих фактів про зиму! Вивчай молярні маси, складай рівняння та дізнавайся неймовірні факти про зимову пору року.</p>
+        
+        <div class="hero-stats">
+            <div class="stat-box">
+                <div class="stat-number">10+</div>
+                <div class="stat-label">Унікальних ігор</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">300+</div>
+                <div class="stat-label">Запитань</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">∞</div>
+                <div class="stat-label">Знань</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Секція ігор -->
+    <section class="section" id="games">
+        <h2 class="section-title">🎮 Ігри та Вікторини</h2>
+        
+        <div class="games-grid">
+            <!-- Гра 1: Молярна маса -->
+            <div class="game-card" onclick="startGame('molar-mass')">
+                <div class="game-icon">⚗️</div>
+                <h3 class="game-title">Молярна Маса: Майстер</h3>
+                <p class="game-description">Обчислюй молярні маси різних сполук. Від простих молекул до складних органічних речовин!</p>
+                <div class="game-meta">
+                    <span class="question-count">30 запитань</span>
+                    <button class="play-btn">Грати ▶</button>
+                </div>
+            </div>
+
+            <!-- Гра 2: Хімічні елементи -->
+            <div class="game-card" onclick="startGame('elements')">
+                <div class="game-icon">🧪</div>
+                <h3 class="game-title">Знавець Елементів</h3>
+                <p class="game-description">Вгадуй хімічні елементи за їх символами, атомними масами та властивостями!</p>
+                <div class="game-meta">
+                    <span class="question-count">30 запитань</span>
+                    <button class="play-btn">Грати ▶</button>
+                </div>
+            </div>
+
+            <!-- Гра 3: Хімічні рівняння -->
+            <div class="game-card" onclick="startGame('equations')">
+                <div class="game-icon">⚖️</div>
+                <h3 class="game-title">Балансування Рівнянь</h3>
+                <p class="game-description">Врівноважуй хімічні рівняння та знаходь правильні коефіцієнти!</p>
+                <div class="game-meta">
+                    <span class="question-count">30 запитань</span>
+                    <button class="play-btn">Грати ▶</button>
+                </div>
+            </div>
+
+            <!-- Гра 4: Зимові факти -->
+            <div class="game-card" onclick="startGame('winter-facts')">
+                <div class="game-icon">❄️</div>
+                <h3 class="game-title">Зимова Вікторина</h3>
+                <p class="game-description">Дізнайся неймовірні факти про зиму, сніг, лід та зимові явища природи!</p>
+                <div class="game-meta">
+                    <span class="question-count">30 запитань</span>
+                    <button class="play-btn">Грати ▶</button>
+                </div>
+            </div>
+
+            <!-- Гра 5: Органічна хімія -->
+            <div class="game-card" onclick="startGame('organic')">
+                <div class="game-icon">🔬</div>
+                <h3 class="game-title">Органічна Хімія</h3>
+                <p class="game-description">Вивчай органічні сполуки, функціональні групи та реакції!</p>
+                <div class="game-meta">
+                    <span class="question-count">30 запитань</span>
+                    <button class="play-btn">Грати ▶</button>
+                </div>
+            </div>
+
+            <!-- Гра 6: Кислоти та основи -->
+            <div class="game-card" onclick="startGame('acids-bases')">
+                <div class="game-icon">💧</div>
+                <h3 class="game-title">Кислоти та Основи</h3>
+                <p class="game-description">Визначай pH, властивості кислот, основ та їх реакції!</p>
+                <div class="game-meta">
+                    <span class="question-count">30 запитань</span>
+                    <button class="play-btn">Грати ▶</button>
+                </div>
+            </div>
+
+            <!-- Гра 7: Зимові тварини -->
+            <div class="game-card" onclick="startGame('winter-animals')">
+                <div class="game-icon">🐧</div>
+                <h3 class="game-title">Зимові Тварини</h3>
+                <p class="game-description">Вивчай тварин, які живуть у холодних регіонах та їх адаптації!</p>
+                <div class="game-meta">
+                    <span class="question-count">30 запитань</span>
+                    <button class="play-btn">Грати ▶</button>
+                </div>
+            </div>
+
+            <!-- Гра 8: Метали -->
+            <div class="game-card" onclick="startGame('metals')">
+                <div class="game-icon">🥇</div>
+                <h3 class="game-title">Світ Металів</h3>
+                <p class="game-description">Досліджуй властивості металів, їх застосування та реакції!</p>
+                <div class="game-meta">
+                    <span class="question-count">30 запитань</span>
+                    <button class="play-btn">Грати ▶</button>
+                </div>
+            </div>
+
+            <!-- Гра 9: Кристали -->
+            <div class="game-card" onclick="startGame('crystals')">
+                <div class="game-icon">💎</div>
+                <h3 class="game-title">Кристали та Мінерали</h3>
+                <p class="game-description">Дізнайся про кристалічні структури, мінерали та їх властивості!</p>
+                <div class="game-meta">
+                    <span class="question-count">30 запитань</span>
+                    <button class="play-btn">Грати ▶</button>
+                </div>
+            </div>
+
+            <!-- Гра 10: Зимові явища -->
+            <div class="game-card" onclick="startGame('winter-phenomena')">
+                <div class="game-icon">🌨️</div>
+                <h3 class="game-title">Зимові Явища</h3>
+                <p class="game-description">Північне сяйво, морозні візерунки, снігові бурі та інші дива зими!</p>
+                <div class="game-meta">
+                    <span class="question-count">30 запитань</span>
+                    <button class="play-btn">Грати ▶</button>
+                </div>
+            </div>
+
+            <!-- Гра 11: Газові закони -->
+            <div class="game-card" onclick="startGame('gas-laws')">
+                <div class="game-icon">💨</div>
+                <h3 class="game-title">Газові Закони</h3>
+                <p class="game-description">Закони Бойля, Шарля, Авогадро та ідеального газу!</p>
+                <div class="game-meta">
+                    <span class="question-count">30 запитань</span>
+                    <button class="play-btn">Грати ▶</button>
+                </div>
+            </div>
+
+            <!-- Гра 12: Зимові свята -->
+            <div class="game-card" onclick="startGame('winter-holidays')">
+                <div class="game-icon">🎄</div>
+                <h3 class="game-title">Зимові Свята Світу</h3>
+                <p class="game-description">Традиції святкування зими у різних країнах та культурах!</p>
+                <div class="game-meta">
+                    <span class="question-count">30 запитань</span>
+                    <button class="play-btn">Грати ▶</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Калькулятор молярної маси -->
+    <section class="section" id="calculator">
+        <h2 class="section-title">🧮 Калькулятор Молярної Маси</h2>
+        
+        <div class="calculator-section">
+            <div class="calculator-input">
+                <input type="text" class="formula-input" id="formulaInput" placeholder="Введіть формулу (напр. H2O, NaCl, C6H12O6)">
+                <button class="calc-btn" onclick="calculateMolarMass()">Обчислити</button>
+            </div>
+            
+            <div class="result-display" id="resultDisplay">
+                <div class="result-formula" id="resultFormula">—</div>
+                <div class="result-mass" id="resultMass">0.00</div>
+                <div class="result-unit">г/моль</div>
+                <div class="element-breakdown" id="elementBreakdown"></div>
+            </div>
+
+            <div class="periodic-hint">
+                <h4>🔬 Популярні сполуки (натисніть для розрахунку):</h4>
+                <div class="common-elements">
+                    <button class="element-btn" onclick="setFormula('H2O')">H₂O (Вода)</button>
+                    <button class="element-btn" onclick="setFormula('NaCl')">NaCl (Сіль)</button>
+                    <button class="element-btn" onclick="setFormula('CO2')">CO₂</button>
+                    <button class="element-btn" onclick="setFormula('H2SO4')">H₂SO₄</button>
+                    <button class="element-btn" onclick="setFormula('NaOH')">NaOH</button>
+                    <button class="element-btn" onclick="setFormula('C6H12O6')">C₆H₁₂O₆ (Глюкоза)</button>
+                    <button class="element-btn" onclick="setFormula('CaCO3')">CaCO₃</button>
+                    <button class="element-btn" onclick="setFormula('NH3')">NH₃</button>
+                    <button class="element-btn" onclick="setFormula('CH4')">CH₄ (Метан)</button>
+                    <button class="element-btn" onclick="setFormula('C2H5OH')">C₂H₅OH (Етанол)</button>
+                    <button class="element-btn" onclick="setFormula('HCl')">HCl</button>
+                    <button class="element-btn" onclick="setFormula('Fe2O3')">Fe₂O₃</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Цікаві факти про зиму -->
+    <section class="section" id="facts">
+        <h2 class="section-title">❄️ Дивовижні Факти про Зиму</h2>
+        
+        <div class="facts-carousel">
+            <div class="fact-card">
+                <div class="fact-icon" id="factIcon">❄️</div>
+                <p class="fact-text" id="factText">Сніжинки завжди мають шість променів через гексагональну структуру кристалів льоду, яка формується при температурі замерзання води.</p>
+                <p class="fact-source" id="factSource">Кристалографія льоду</p>
+            </div>
+            <div class="fact-nav">
+                <button class="fact-nav-btn" onclick="prevFact()">◀</button>
+                <button class="fact-nav-btn" onclick="nextFact()">▶</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Таблиця лідерів -->
+    <section class="section" id="leaderboard">
+        <h2 class="section-title">🏆 Таблиця Лідерів</h2>
+        
+        <div class="leaderboard">
+            <h3>Найкращі Гравці Сьогодні</h3>
+            <div class="leader-item">
+                <span class="leader-rank gold">🥇</span>
+                <span class="leader-name">ХімікМайстер</span>
+                <span class="leader-score">2850 очок</span>
+            </div>
+            <div class="leader-item">
+                <span class="leader-rank silver">🥈</span>
+                <span class="leader-name">СніжнаКоролева</span>
+                <span class="leader-score">2720 очок</span>
+            </div>
+            <div class="leader-item">
+                <span class="leader-rank bronze">🥉</span>
+                <span class="leader-name">АтомнийГеній</span>
+                <span class="leader-score">2680 очок</span>
+            </div>
+            <div class="leader-item">
+                <span class="leader-rank">4</span>
+                <span class="leader-name">МолекулярнийВізард</span>
+                <span class="leader-score">2540 очок</span>
+            </div>
+            <div class="leader-item">
+                <span class="leader-rank">5</span>
+                <span class="leader-name">КріоЗнавець</span>
+                <span class="leader-score">2490 очок</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>❄️ Зимова Наукова Планета</h4>
+                <p>Навчайся граючи! Найкращий ресурс для вивчення хімії та цікавих фактів про зиму.</p>
+            </div>
+            <div class="footer-section">
+                <h4>🎮 Ігри</h4>
+                <a href="#" onclick="startGame('molar-mass')">Молярна Маса</a>
+                <a href="#" onclick="startGame('elements')">Хімічні Елементи</a>
+                <a href="#" onclick="startGame('winter-facts')">Зимова Вікторина</a>
+                <a href="#" onclick="startGame('equations')">Балансування Рівнянь</a>
+            </div>
+            <div class="footer-section">
+                <h4>🔬 Інструменти</h4>
+                <a href="#calculator">Калькулятор Молярної Маси</a>
+                <a href="#facts">Цікаві Факти</a>
+                <a href="#leaderboard">Таблиця Лідерів</a>
+            </div>
+            <div class="footer-section">
+                <h4>📚 Навчання</h4>
+                <a href="#">Періодична Таблиця</a>
+                <a href="#">Хімічні Формули</a>
+                <a href="#">Відео Уроки</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 Зимова Наукова Планета | Створено з ❄️ для юних науковців</p>
+        </div>
+    </footer>
+
+    <!-- Модальне вікно гри -->
+    <div class="game-modal" id="gameModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeGame()">✕</button>
+            
+            <div class="game-screen" id="gameScreen">
+                <div class="game-header">
+                    <h2 id="gameTitle">Назва Гри</h2>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+                        <span class="question-counter">Запитання: <span id="questionNum">1</span>/30</span>
+                        <span class="score-display">Рахунок: <span id="currentScore">0</span></span>
+                    </div>
+                </div>
+
+                <div class="question-box">
+                    <p class="question-text" id="questionText">Текст запитання буде тут...</p>
+                    <div class="answers-grid" id="answersGrid">
+                        <!-- Кнопки відповідей генеруються JavaScript -->
+                    </div>
+                </div>
+
+                <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Наступне питання →</button>
+            </div>
+
+            <div class="results-screen" id="resultsScreen">
+                <div class="results-icon" id="resultsIcon">🏆</div>
+                <h2 class="results-title">Гру завершено!</h2>
+                <div class="results-score"><span id="finalScore">0</span>/30</div>
+                <p class="results-message" id="resultsMessage">Чудова робота!</p>
+                
+                <div class="results-details">
+                    <div class="detail-box">
+                        <div class="detail-number correct-num" id="correctCount">0</div>
+                        <div class="detail-label">Правильних</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="detail-number wrong-num" id="wrongCount">0</div>
+                        <div class="detail-label">Неправильних</div>
+                    </div>
+                </div>
+
+                <button class="restart-btn" onclick="restartGame()">🔄 Грати знову</button>
+                <button class="restart-btn" onclick="closeGame()" style="background: linear-gradient(135deg, var(--aurora-purple), var(--deep-blue));">🏠 На головну</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== СНІЖИНКИ ====================
+        function createSnowflakes() {
+            const container = document.getElementById('snowflakes');
+            const snowflakeChars = ['❄', '❅', '❆', '✻', '✼', '❉'];
+            
+            for (let i = 0; i < 50; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.innerHTML = snowflakeChars[Math.floor(Math.random() * snowflakeChars.length)];
+                snowflake.style.left = Math.random() * 100 + '%';
+                snowflake.style.fontSize = (Math.random() * 1 + 0.5) + 'em';
+                snowflake.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                snowflake.style.animationDelay = Math.random() * 10 + 's';
+                snowflake.style.opacity = Math.random() * 0.6 + 0.4;
+                container.appendChild(snowflake);
+            }
+        }
+        createSnowflakes();
+
+        // ==================== АТОМНІ МАСИ ====================
+        const atomicMasses = {
+            'H': 1.008, 'He': 4.003, 'Li': 6.941, 'Be': 9.012, 'B': 10.81,
+            'C': 12.01, 'N': 14.01, 'O': 16.00, 'F': 19.00, 'Ne': 20.18,
+            'Na': 22.99, 'Mg': 24.31, 'Al': 26.98, 'Si': 28.09, 'P': 30.97,
+            'S': 32.07, 'Cl': 35.45, 'Ar': 39.95, 'K': 39.10, 'Ca': 40.08,
+            'Fe': 55.85, 'Cu': 63.55, 'Zn': 65.38, 'Br': 79.90, 'Ag': 107.87,
+            'I': 126.90, 'Ba': 137.33, 'Au': 196.97, 'Pb': 207.2, 'Mn': 54.94
+        };
+
+        // ==================== КАЛЬКУЛЯТОР МОЛЯРНОЇ МАСИ ====================
+        function parseFormula(formula) {
+            const elements = {};
+            const regex = /([A-Z][a-z]?)(\d*)/g;
+            let match;
+            
+            while ((match = regex.exec(formula)) !== null) {
+                const element = match[1];
+                const count = match[2] ? parseInt(match[2]) : 1;
+                
+                if (atomicMasses[element]) {
+                    elements[element] = (elements[element] || 0) + count;
+                }
+            }
+            
+            return elements;
+        }
+
+        function calculateMolarMass() {
+            const formula = document.getElementById('formulaInput').value.trim();
+            if (!formula) return;
+
+            const elements = parseFormula(formula);
+            let totalMass = 0;
+            let breakdown = '';
+
+            for (const [element, count] of Object.entries(elements)) {
+                const mass = atomicMasses[element] * count;
+                totalMass += mass;
+                breakdown += `
+                    <div class="element-item">
+                        <div class="element-symbol">${element}</div>
+                        <div class="element-mass">${count} × ${atomicMasses[element]} = ${mass.toFixed(2)}</div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('resultFormula').textContent = formula;
+            document.getElementById('resultMass').textContent = totalMass.toFixed(2);
+            document.getElementById('elementBreakdown').innerHTML = breakdown;
+        }
+
+        function setFormula(formula) {
+            document.getElementById('formulaInput').value = formula;
+            calculateMolarMass();
+        }
+
+        // ==================== ФАКТИ ПРО ЗИМУ ====================
+        const winterFacts = [
+            { icon: '❄️', text: 'Сніжинки завжди мають шість променів через гексагональну структуру кристалів льоду, яка формується при температурі замерзання води.', source: 'Кристалографія льоду' },
+            { icon: '🌡️', text: 'Найнижча температура на Землі була зафіксована в Антарктиді: -89.2°C на станції "Восток" у 1983 році.', source: 'Метеорологічні дані' },
+            { icon: '🐻‍❄️', text: 'Білі ведмеді мають чорну шкіру під білим хутром. Їхнє хутро насправді прозоре і відбиває світло.', source: 'Зоологія' },
+            { icon: '🌨️', text: 'Один кубічний метр снігу містить близько 50 мільйонів сніжинок, і кожна з них унікальна!', source: 'Фізика снігу' },
+            { icon: '🌊', text: 'Морська вода замерзає при температурі -1.8°C через вміст солі, яка знижує точку замерзання.', source: 'Хімія розчинів' },
+            { icon: '🦌', text: 'Північні олені — єдині ссавці, у яких і самці, і самиці мають роги. Взимку роги падають.', source: 'Біологія тварин' },
+            { icon: '✨', text: 'Північне сяйво виникає, коли заряджені частинки від Сонця стикаються з атомами в атмосфері Землі.', source: 'Фізика атмосфери' },
+            { icon: '🏔️', text: 'Сніг може бути рожевим! Це явище викликано водоростями Chlamydomonas nivalis, що живуть у снігу.', source: 'Мікробіологія' },
+            { icon: '🐧', text: 'Імператорські пінгвіни можуть витримувати температуру до -60°C завдяки особливій структурі пір\'я.', source: 'Адаптації тварин' },
+            { icon: '💧', text: 'Лід менш щільний за воду (0.92 г/см³ проти 1 г/см³), тому він плаває. Це рятує життя в озерах взимку!', source: 'Фізика води' }
+        ];
+
+        let currentFact = 0;
+
+        function showFact(index) {
+            const fact = winterFacts[index];
+            document.getElementById('factIcon').textContent = fact.icon;
+            document.getElementById('factText').textContent = fact.text;
+            document.getElementById('factSource').textContent = fact.source;
+        }
+
+        function nextFact() {
+            currentFact = (currentFact + 1) % winterFacts.length;
+            showFact(currentFact);
+        }
+
+        function prevFact() {
+            currentFact = (currentFact - 1 + winterFacts.length) % winterFacts.length;
+            showFact(currentFact);
+        }
+
+        // ==================== БАЗА ЗАПИТАНЬ ДЛЯ ІГОР ====================
+        const gameQuestions = {
+            'molar-mass': [
+                { q: 'Яка молярна маса води (H₂O)?', answers: ['18 г/моль', '16 г/моль', '20 г/моль', '17 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса вуглекислого газу (CO₂)?', answers: ['44 г/моль', '28 г/моль', '32 г/моль', '46 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса кухонної солі (NaCl)?', answers: ['58.5 г/моль', '40 г/моль', '74.5 г/моль', '52 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса сірчаної кислоти (H₂SO₄)?', answers: ['98 г/моль', '80 г/моль', '64 г/моль', '112 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса глюкози (C₆H₁₂O₆)?', answers: ['180 г/моль', '162 г/моль', '144 г/моль', '198 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса етанолу (C₂H₅OH)?', answers: ['46 г/моль', '32 г/моль', '60 г/моль', '44 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса аміаку (NH₃)?', answers: ['17 г/моль', '14 г/моль', '28 г/моль', '31 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса метану (CH₄)?', answers: ['16 г/моль', '12 г/моль', '28 г/моль', '30 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса оксиду кальцію (CaO)?', answers: ['56 г/моль', '40 г/моль', '72 г/моль', '60 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса гідроксиду натрію (NaOH)?', answers: ['40 г/моль', '56 г/моль', '58 г/моль', '23 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса азотної кислоти (HNO₃)?', answers: ['63 г/моль', '46 г/моль', '80 г/моль', '53 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса карбонату кальцію (CaCO₃)?', answers: ['100 г/моль', '84 г/моль', '116 г/моль', '60 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса хлороводню (HCl)?', answers: ['36.5 г/моль', '35 г/моль', '71 г/моль', '28 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса оксиду заліза (III) (Fe₂O₃)?', answers: ['160 г/моль', '72 г/моль', '112 г/моль', '232 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса оцтової кислоти (CH₃COOH)?', answers: ['60 г/моль', '46 г/моль', '74 г/моль', '44 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса сульфату міді (CuSO₄)?', answers: ['160 г/моль', '96 г/моль', '128 г/моль', '192 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса хлориду калію (KCl)?', answers: ['74.5 г/моль', '58.5 г/моль', '56 г/моль', '91 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса нітрату срібла (AgNO₃)?', answers: ['170 г/моль', '108 г/моль', '153 г/моль', '232 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса пропану (C₃H₈)?', answers: ['44 г/моль', '30 г/моль', '58 г/моль', '42 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса фосфорної кислоти (H₃PO₄)?', answers: ['98 г/моль', '80 г/моль', '63 г/моль', '115 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса оксиду алюмінію (Al₂O₃)?', answers: ['102 г/моль', '78 г/моль', '54 г/моль', '150 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса бензолу (C₆H₆)?', answers: ['78 г/моль', '72 г/моль', '84 г/моль', '92 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса гідроксиду кальцію (Ca(OH)₂)?', answers: ['74 г/моль', '56 г/моль', '40 г/моль', '100 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса сахарози (C₁₂H₂₂O₁₁)?', answers: ['342 г/моль', '180 г/моль', '360 г/моль', '324 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса карбаміду (CO(NH₂)₂)?', answers: ['60 г/моль', '46 г/моль', '44 г/моль', '74 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса оксиду сірки (IV) (SO₂)?', answers: ['64 г/моль', '80 г/моль', '48 г/моль', '32 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса хлориду магнію (MgCl₂)?', answers: ['95 г/моль', '59 г/моль', '71 г/моль', '107 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса перекису водню (H₂O₂)?', answers: ['34 г/моль', '18 г/моль', '32 г/моль', '36 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса оксиду цинку (ZnO)?', answers: ['81 г/моль', '65 г/моль', '97 г/моль', '113 г/моль'], correct: 0 },
+                { q: 'Яка молярна маса етену (C₂H₄)?', answers: ['28 г/моль', '30 г/моль', '26 г/моль', '42 г/моль'], correct: 0 }
+            ],
+            'elements': [
+                { q: 'Який хімічний елемент має символ "Fe"?', answers: ['Залізо', 'Фтор', 'Францій', 'Ферміум'], correct: 0 },
+                { q: 'Який елемент найлегший у періодичній таблиці?', answers: ['Водень', 'Гелій', 'Літій', 'Кисень'], correct: 0 },
+                { q: 'Який елемент має атомний номер 79?', answers: ['Золото', 'Срібло', 'Платина', 'Мідь'], correct: 0 },
+                { q: 'Який символ має Натрій?', answers: ['Na', 'N', 'Nt', 'So'], correct: 0 },
+                { q: 'Який елемент становить близько 21% атмосфери Землі?', answers: ['Кисень', 'Азот', 'Вуглець', 'Аргон'], correct: 0 },
+                { q: 'Який елемент використовується в термометрах?', answers: ['Ртуть', 'Свинець', 'Олово', 'Цинк'], correct: 0 },
+                { q: 'Який символ має Калій?', answers: ['K', 'P', 'Ka', 'Po'], correct: 0 },
+                { q: 'Який елемент має найвищу температуру плавлення?', answers: ['Вольфрам', 'Залізо', 'Титан', 'Молібден'], correct: 0 },
+                { q: 'Який елемент є основою органічної хімії?', answers: ['Вуглець', 'Кисень', 'Водень', 'Азот'], correct: 0 },
+                { q: 'Який благородний газ використовують у рекламних вивісках?', answers: ['Неон', 'Аргон', 'Гелій', 'Криптон'], correct: 0 },
+                { q: 'Який символ має Срібло?', answers: ['Ag', 'Si', 'Sr', 'Sn'], correct: 0 },
+                { q: 'Який елемент додають до сталі для підвищення твердості?', answers: ['Хром', 'Цинк', 'Мідь', 'Алюміній'], correct: 0 },
+                { q: 'Який елемент має символ "Pb"?', answers: ['Свинець', 'Фосфор', 'Платина', 'Плутоній'], correct: 0 },
+                { q: 'Який галоген є рідиною за кімнатної температури?', answers: ['Бром', 'Хлор', 'Йод', 'Фтор'], correct: 0 },
+                { q: 'Який елемент використовують для наповнення повітряних куль?', answers: ['Гелій', 'Водень', 'Азот', 'Неон'], correct: 0 },
+                { q: 'Який символ має Олово?', answers: ['Sn', 'Tn', 'O', 'Ti'], correct: 0 },
+                { q: 'Який елемент є основою кісток і зубів?', answers: ['Кальцій', 'Фосфор', 'Магній', 'Натрій'], correct: 0 },
+                { q: 'Який елемент має символ "Cu"?', answers: ['Мідь', 'Кобальт', 'Кадмій', 'Цезій'], correct: 0 },
+                { q: 'Який елемент найпоширеніший у Всесвіті?', answers: ['Водень', 'Гелій', 'Кисень', 'Вуглець'], correct: 0 },
+                { q: 'Який елемент використовують у батарейках?', answers: ['Літій', 'Натрій', 'Калій', 'Рубідій'], correct: 0 },
+                { q: 'Який символ має Вольфрам?', answers: ['W', 'V', 'Wo', 'Tu'], correct: 0 },
+                { q: 'Який елемент є основою хлорофілу?', answers: ['Магній', 'Залізо', 'Мідь', 'Цинк'], correct: 0 },
+                { q: 'Який елемент має атомний номер 6?', answers: ['Вуглець', 'Кисень', 'Азот', 'Бор'], correct: 0 },
+                { q: 'Який елемент використовують для очищення води?', answers: ['Хлор', 'Фтор', 'Бром', 'Йод'], correct: 0 },
+                { q: 'Який символ має Ртуть?', answers: ['Hg', 'Rt', 'Me', 'Mr'], correct: 0 },
+                { q: 'Який елемент входить до складу гемоглобіну?', answers: ['Залізо', 'Мідь', 'Цинк', 'Кобальт'], correct: 0 },
+                { q: 'Який елемент найпоширеніший у земній корі?', answers: ['Кисень', 'Кремній', 'Алюміній', 'Залізо'], correct: 0 },
+                { q: 'Який елемент використовують у фотографії?', answers: ['Срібло', 'Золото', 'Платина', 'Паладій'], correct: 0 },
+                { q: 'Який елемент має символ "Au"?', answers: ['Золото', 'Срібло', 'Алюміній', 'Аргон'], correct: 0 },
+                { q: 'Який елемент є основою напівпровідників?', answers: ['Кремній', 'Германій', 'Вуглець', 'Бор'], correct: 0 }
+            ],
+            'equations': [
+                { q: 'Врівноважте: H₂ + O₂ → H₂O. Який коефіцієнт перед H₂O?', answers: ['2', '1', '3', '4'], correct: 0 },
+                { q: 'Врівноважте: Na + Cl₂ → NaCl. Який коефіцієнт перед Na?', answers: ['2', '1', '3', '4'], correct: 0 },
+                { q: 'Врівноважте: Fe + O₂ → Fe₂O₃. Який коефіцієнт перед Fe?', answers: ['4', '2', '3', '6'], correct: 0 },
+                { q: 'Врівноважте: CH₄ + O₂ → CO₂ + H₂O. Який коефіцієнт перед O₂?', answers: ['2', '1', '3', '4'], correct: 0 },
+                { q: 'Врівноважте: N₂ + H₂ → NH₃. Який коефіцієнт перед NH₃?', answers: ['2', '1', '3', '4'], correct: 0 },
+                { q: 'Врівноважте: Ca + H₂O → Ca(OH)₂ + H₂. Який коефіцієнт перед Ca?', answers: ['1', '2', '3', '4'], correct: 0 },
+                { q: 'Врівноважте: Al + O₂ → Al₂O₃. Який коефіцієнт перед Al?', answers: ['4', '2', '3', '6'], correct: 0 },
+                { q: 'Врівноважте: C₃H₈ + O₂ → CO₂ + H₂O. Який коефіцієнт перед CO₂?', answers: ['3', '1', '2', '4'], correct: 0 },
+                { q: 'Врівноважте: Mg + HCl → MgCl₂ + H₂. Який коефіцієнт перед HCl?', answers: ['2', '1', '3', '4'], correct: 0 },
+                { q: 'Врівноважте: KClO₃ → KCl + O₂. Який коефіцієнт перед KClO₃?', answers: ['2', '1', '3', '4'], correct: 0 },
+                { q: 'Врівноважте: P + O₂ → P₂O₅. Який коефіцієнт перед P?', answers: ['4', '2', '5', '10'], correct: 0 },
+                { q: 'Врівноважте: C₂H₆ + O₂ → CO₂ + H₂O. Який коефіцієнт перед H₂O?', answers: ['3', '2', '6', '4'], correct: 0 },
+                { q: 'Врівноважте: Zn + HCl → ZnCl₂ + H₂. Який коефіцієнт перед H₂?', answers: ['1', '2', '3', '4'], correct: 0 },
+                { q: 'Врівноважте: CaCO₃ → CaO + CO₂. Який коефіцієнт перед CaCO₃?', answers: ['1', '2', '3', '4'], correct: 0 },
+                { q: 'Врівноважте: S + O₂ → SO₂. Який коефіцієнт перед SO₂?', answers: ['1', '2', '3', '4'], correct: 0 },
+                { q: 'Врівноважте: NaOH + H₂SO₄ → Na₂SO₄ + H₂O. Який коефіцієнт перед NaOH?', answers: ['2', '1', '3', '4'], correct: 0 },
+                { q: 'Врівноважте: Fe₂O₃ + CO → Fe + CO₂. Який коефіцієнт перед CO?', answers: ['3', '1', '2', '6'], correct: 0 },
+                { q: 'Врівноважте: Cu + HNO₃ → Cu(NO₃)₂ + NO₂ + H₂O. Який коефіцієнт перед HNO₃?', answers: ['4', '2', '6', '8'], correct: 0 },
+                { q: 'Врівноважте: NH₃ + O₂ → NO + H₂O. Який коефіцієнт перед NH₃?', answers: ['4', '2', '5', '6'], correct: 0 },
+                { q: 'Врівноважте: C₆H₁₂O₆ → C₂H₅OH + CO₂. Який коефіцієнт перед C₂H₅OH?', answers: ['2', '1', '3', '6'], correct: 0 },
+                { q: 'Врівноважте: K + H₂O → KOH + H₂. Який коефіцієнт перед K?', answers: ['2', '1', '3', '4'], correct: 0 },
+                { q: 'Врівноважте: CuO + H₂ → Cu + H₂O. Який коефіцієнт перед Cu?', answers: ['1', '2', '3', '4'], correct: 0 },
+                { q: 'Врівноважте: Ba + O₂ → BaO. Який коефіцієнт перед Ba?', answers: ['2', '1', '4', '3'], correct: 0 },
+                { q: 'Врівноважте: HCl + NaOH → NaCl + H₂O. Який коефіцієнт перед NaCl?', answers: ['1', '2', '3', '4'], correct: 0 },
+                { q: 'Врівноважте: AgNO₃ + NaCl → AgCl + NaNO₃. Який коефіцієнт перед AgCl?', answers: ['1', '2', '3', '4'], correct: 0 },
+                { q: 'Врівноважте: C₂H₄ + O₂ → CO₂ + H₂O. Який коефіцієнт перед O₂?', answers: ['3', '2', '4', '5'], correct: 0 },
+                { q: 'Врівноважте: SO₂ + O₂ → SO₃. Який коефіцієнт перед SO₂?', answers: ['2', '1', '3', '4'], correct: 0 },
+                { q: 'Врівноважте: PCl₃ + Cl₂ → PCl₅. Який коефіцієнт перед PCl₅?', answers: ['1', '2', '3', '4'], correct: 0 },
+                { q: 'Врівноважте: FeCl₃ + NaOH → Fe(OH)₃ + NaCl. Який коефіцієнт перед NaOH?', answers: ['3', '1', '2', '6'], correct: 0 },
+                { q: 'Врівноважте: Mg + N₂ → Mg₃N₂. Який коефіцієнт перед Mg?', answers: ['3', '1', '2', '6'], correct: 0 }
+            ],
+            'winter-facts': [
+                { q: 'Скільки променів має сніжинка?', answers: ['6', '4', '8', '5'], correct: 0 },
+                { q: 'Яка найнижча температура зафіксована на Землі?', answers: ['-89.2°C', '-71.2°C', '-56.7°C', '-100°C'], correct: 0 },
+                { q: 'Яка тварина спить найдовше взимку?', answers: ['Ведмідь', 'Їжак', 'Бабак', 'Борсук'], correct: 2 },
+                { q: 'При якій температурі вода починає замерзати?', answers: ['0°C', '-1°C', '1°C', '-5°C'], correct: 0 },
+                { q: 'Яка країна має найбільшу кількість снігу щорічно?', answers: ['Японія', 'Канада', 'Росія', 'Норвегія'], correct: 0 },
+                { q: 'Що викликає північне сяйво?', answers: ['Сонячний вітер', 'Місячне світло', 'Вулкани', 'Метеорити'], correct: 0 },
+                { q: 'Скільки відсотків прісної води на Землі заморожено?', answers: ['68%', '50%', '30%', '80%'], correct: 0 },
+                { q: 'Як називається страх холоду?', answers: ['Кріофобія', 'Хіонофобія', 'Фригофобія', 'Психрофобія'], correct: 0 },
+                { q: 'Яка температура всередині іглу?', answers: ['Близько 0°C', '-20°C', '+10°C', '-40°C'], correct: 0 },
+                { q: 'Який колір має свіжий сніг?', answers: ['Білий', 'Блакитний', 'Прозорий', 'Сірий'], correct: 0 },
+                { q: 'Скільки сторін має сніжинка?', answers: ['6', '8', '4', '12'], correct: 0 },
+                { q: 'Яка птаха не мігрує взимку в Україні?', answers: ['Синиця', 'Ластівка', 'Журавель', 'Шпак'], correct: 0 },
+                { q: 'Що таке "діамантовий пил" взимку?', answers: ['Завислі кристали льоду', 'Сніговий пил', 'Іній', 'Крижані голки'], correct: 0 },
+                { q: 'Яка тварина має білий хутро тільки взимку?', answers: ['Горностай', 'Білий ведмідь', 'Песець', 'Полярний заєць'], correct: 0 },
+                { q: 'Скільки місяців триває полярна ніч на Північному полюсі?', answers: ['6 місяців', '3 місяці', '9 місяців', '4 місяці'], correct: 0 },
+                { q: 'Яка швидкість падіння сніжинки?', answers: ['1-2 км/год', '10 км/год', '5 км/год', '0.5 км/год'], correct: 0 },
+                { q: 'Що таке "сніговий грім"?', answers: ['Грім під час снігопаду', 'Звук лавини', 'Тріск льоду', 'Вітер у горах'], correct: 0 },
+                { q: 'Яка температура тіла білого ведмедя?', answers: ['37°C', '30°C', '40°C', '35°C'], correct: 0 },
+                { q: 'Скільки води міститься в 10 см снігу?', answers: ['~1 см', '~5 см', '~10 см', '~0.5 см'], correct: 0 },
+                { q: 'Яка найхолодніша столиця світу?', answers: ['Улан-Батор', 'Осло', 'Рейк\'явік', 'Оттава'], correct: 0 },
+                { q: 'Що таке пермафрост?', answers: ['Вічна мерзлота', 'Льодовик', 'Сніговий покрив', 'Іній'], correct: 0 },
+                { q: 'Яка тварина будує хатку на зиму?', answers: ['Бобер', 'Видра', 'Ондатра', 'Нутрія'], correct: 0 },
+                { q: 'Скільки відсотків Антарктиди вкрито льодом?', answers: ['98%', '80%', '100%', '90%'], correct: 0 },
+                { q: 'Що відбувається з водою при замерзанні?', answers: ['Розширюється', 'Стискається', 'Не змінюється', 'Випаровується'], correct: 0 },
+                { q: 'Яка тварина може бігати по снігу не провалюючись?', answers: ['Заєць-біляк', 'Лисиця', 'Вовк', 'Ведмідь'], correct: 0 },
+                { q: 'Що таке "морозні візерунки" на вікнах?', answers: ['Кристали льоду', 'Іній', 'Сніг', 'Конденсат'], correct: 0 },
+                { q: 'Яка риба живе під льодом взимку?', answers: ['Окунь', 'Короп', 'Карась', 'Усі відповіді'], correct: 3 },
+                { q: 'Скільки типів сніжинок існує?', answers: ['35+', '6', '10', '100+'], correct: 0 },
+                { q: 'Яка країна має найдовшу зиму?', answers: ['Росія (Сибір)', 'Канада', 'Фінляндія', 'Ісландія'], correct: 0 },
+                { q: 'Що таке "крижана корка"?', answers: ['Шар льоду на снігу', 'Льодовик', 'Бурулька', 'Іній'], correct: 0 }
+            ],
+            'organic': [
+                { q: 'Яка функціональна група визначає спирти?', answers: ['-OH', '-COOH', '-CHO', '-NH₂'], correct: 0 },
+                { q: 'Який найпростіший алкан?', answers: ['Метан (CH₄)', 'Етан (C₂H₆)', 'Пропан (C₃H₈)', 'Бутан (C₄H₁₀)'], correct: 0 },
+                { q: 'Яка загальна формула алканів?', answers: ['CₙH₂ₙ₊₂', 'CₙH₂ₙ', 'CₙH₂ₙ₋₂', 'CₙHₙ'], correct: 0 },
+                { q: 'Який тип зв\'язку в алкенах?', answers: ['Подвійний C=C', 'Одинарний C-C', 'Потрійний C≡C', 'Йонний'], correct: 0 },
+                { q: 'Яка речовина є основою оцту?', answers: ['Оцтова кислота', 'Мурашина кислота', 'Лимонна кислота', 'Молочна кислота'], correct: 0 },
+                { q: 'Який найпростіший ароматичний вуглеводень?', answers: ['Бензол', 'Толуол', 'Фенол', 'Стирол'], correct: 0 },
+                { q: 'Яка функціональна група альдегідів?', answers: ['-CHO', '-COOH', '-OH', '-CO-'], correct: 0 },
+                { q: 'Що утворюється при бродінні глюкози?', answers: ['Етанол + CO₂', 'Метанол', 'Оцтова кислота', 'Молочна кислота'], correct: 0 },
+                { q: 'Яка формула етену?', answers: ['C₂H₄', 'C₂H₆', 'C₂H₂', 'CH₄'], correct: 0 },
+                { q: 'Який полімер отримують з етену?', answers: ['Поліетилен', 'Поліпропілен', 'ПВХ', 'Полістирол'], correct: 0 },
+                { q: 'Яка функціональна група кетонів?', answers: ['>C=O', '-CHO', '-COOH', '-OH'], correct: 0 },
+                { q: 'Який найпростіший кетон?', answers: ['Ацетон', 'Метанон', 'Бутанон', 'Пентанон'], correct: 0 },
+                { q: 'Яка реакція характерна для алкенів?', answers: ['Приєднання', 'Заміщення', 'Розкладання', 'Обмін'], correct: 0 },
+                { q: 'Що таке ізомери?', answers: ['Сполуки з однаковою формулою, але різною будовою', 'Однакові речовини', 'Атоми одного елемента', 'Молекули з різною масою'], correct: 0 },
+                { q: 'Яка формула етину (ацетилену)?', answers: ['C₂H₂', 'C₂H₄', 'C₂H₆', 'CH₄'], correct: 0 },
+                { q: 'Який спирт є отруйним?', answers: ['Метанол', 'Етанол', 'Пропанол', 'Бутанол'], correct: 0 },
+                { q: 'Яка функціональна група амінів?', answers: ['-NH₂', '-NO₂', '-CN', '-OH'], correct: 0 },
+                { q: 'Що таке карбонова кислота?', answers: ['Органічна кислота з групою -COOH', 'Неорганічна кислота', 'Спирт', 'Альдегід'], correct: 0 },
+                { q: 'Яка формула гліцерину?', answers: ['C₃H₈O₃', 'C₂H₆O₂', 'C₃H₆O₃', 'C₄H₁₀O₄'], correct: 0 },
+                { q: 'Який тип гібридизації в метані?', answers: ['sp³', 'sp²', 'sp', 's'], correct: 0 },
+                { q: 'Яка речовина є основою мила?', answers: ['Солі жирних кислот', 'Спирти', 'Естери', 'Аміни'], correct: 0 },
+                { q: 'Що таке естер?', answers: ['Продукт реакції кислоти і спирту', 'Кислота', 'Спирт', 'Ефір'], correct: 0 },
+                { q: 'Яка формула формальдегіду?', answers: ['HCHO', 'CH₃CHO', 'C₂H₅CHO', 'HCOOH'], correct: 0 },
+                { q: 'Який вуглеводень має запах гнилих яблук?', answers: ['Етаналь (ацетальдегід)', 'Метаналь', 'Пропаналь', 'Бутаналь'], correct: 0 },
+                { q: 'Яка загальна формула алкінів?', answers: ['CₙH₂ₙ₋₂', 'CₙH₂ₙ', 'CₙH₂ₙ₊₂', 'CₙHₙ'], correct: 0 },
+                { q: 'Що утворюється при окисненні етанолу?', answers: ['Етаналь', 'Метаналь', 'Етанова кислота', 'Метанол'], correct: 0 },
+                { q: 'Яка речовина надає запаху банану?', answers: ['Ізоамілацетат', 'Етилацетат', 'Бутилацетат', 'Метилацетат'], correct: 0 },
+                { q: 'Який полімер використовують для пластикових пляшок?', answers: ['ПЕТ', 'ПВХ', 'Поліетилен', 'Полістирол'], correct: 0 },
+                { q: 'Яка формула мурашиної кислоти?', answers: ['HCOOH', 'CH₃COOH', 'C₂H₅COOH', 'H₂CO₃'], correct: 0 },
+                { q: 'Що таке полімеризація?', answers: ['Утворення полімеру з мономерів', 'Розпад полімеру', 'Окиснення', 'Відновлення'], correct: 0 }
+            ],
+            'acids-bases': [
+                { q: 'Який pH має нейтральне середовище?', answers: ['7', '0', '14', '1'], correct: 0 },
+                { q: 'Яка кислота міститься в шлунку?', answers: ['Хлоридна (HCl)', 'Сірчана', 'Азотна', 'Фосфорна'], correct: 0 },
+                { q: 'Який індикатор змінює колір у кислому середовищі на червоний?', answers: ['Лакмус', 'Фенолфталеїн', 'Метиловий оранжевий', 'Бромтимоловий синій'], correct: 0 },
+                { q: 'Яка основа використовується для миття посуду?', answers: ['Гідроксид натрію (NaOH)', 'Гідроксид кальцію', 'Аміак', 'Гідроксид калію'], correct: 0 },
+                { q: 'Що утворюється при реакції кислоти з основою?', answers: ['Сіль і вода', 'Газ', 'Осад', 'Кислота'], correct: 0 },
+                { q: 'Який pH має лимонний сік?', answers: ['~2-3', '~7', '~10', '~5-6'], correct: 0 },
+                { q: 'Яка кислота є найсильнішою?', answers: ['Хлорна (HClO₄)', 'Сірчана', 'Азотна', 'Хлоридна'], correct: 0 },
+                { q: 'Що відбувається з pH при додаванні кислоти?', answers: ['Зменшується', 'Збільшується', 'Не змінюється', 'Стає 7'], correct: 0 },
+                { q: 'Яка формула сірчаної кислоти?', answers: ['H₂SO₄', 'HNO₃', 'H₃PO₄', 'HCl'], correct: 0 },
+                { q: 'Який колір має фенолфталеїн у лужному середовищі?', answers: ['Малиновий', 'Безбарвний', 'Жовтий', 'Синій'], correct: 0 },
+                { q: 'Яка основа є найсильнішою?', answers: ['NaOH', 'NH₃', 'Mg(OH)₂', 'Al(OH)₃'], correct: 0 },
+                { q: 'Що таке амфотерний оксид?', answers: ['Реагує і з кислотами, і з основами', 'Тільки з кислотами', 'Тільки з основами', 'Не реагує'], correct: 0 },
+                { q: 'Який pH має кров людини?', answers: ['7.35-7.45', '7.0', '6.5', '8.0'], correct: 0 },
+                { q: 'Яка кислота міститься в акумуляторах?', answers: ['Сірчана', 'Хлоридна', 'Азотна', 'Фосфорна'], correct: 0 },
+                { q: 'Що таке нейтралізація?', answers: ['Реакція кислоти з основою', 'Розпад кислоти', 'Утворення кислоти', 'Окиснення'], correct: 0 },
+                { q: 'Яка формула азотної кислоти?', answers: ['HNO₃', 'H₂SO₄', 'HCl', 'H₃PO₄'], correct: 0 },
+                { q: 'Який pH має чиста вода?', answers: ['7', '0', '14', '1'], correct: 0 },
+                { q: 'Яка кислота розчиняє золото?', answers: ['Царська водка', 'Сірчана', 'Азотна', 'Хлоридна'], correct: 0 },
+                { q: 'Що таке pH?', answers: ['Водневий показник', 'Концентрація солі', 'Температура', 'Тиск'], correct: 0 },
+                { q: 'Яка основа використовується в будівництві?', answers: ['Гідроксид кальцію (гашене вапно)', 'NaOH', 'KOH', 'NH₃'], correct: 0 },
+                { q: 'Який pH має оцет?', answers: ['~2-3', '~7', '~9', '~5'], correct: 0 },
+                { q: 'Яка кислота є слабкою?', answers: ['Оцтова (CH₃COOH)', 'Сірчана', 'Хлоридна', 'Азотна'], correct: 0 },
+                { q: 'Що утворюється при розчиненні CO₂ у воді?', answers: ['Вугільна кислота', 'Сірчана кислота', 'Азотна кислота', 'Хлоридна кислота'], correct: 0 },
+                { q: 'Яка формула фосфорної кислоти?', answers: ['H₃PO₄', 'H₂SO₄', 'HNO₃', 'H₂CO₃'], correct: 0 },
+                { q: 'Який pH має мило?', answers: ['~9-10', '~7', '~3', '~5'], correct: 0 },
+                { q: 'Яка кислота утворюється під час грози?', answers: ['Азотна', 'Сірчана', 'Хлоридна', 'Вугільна'], correct: 0 },
+                { q: 'Що таке буферний розчин?', answers: ['Розчин зі стабільним pH', 'Концентрована кислота', 'Розведена основа', 'Сольовий розчин'], correct: 0 },
+                { q: 'Яка основа міститься в чистячих засобах?', answers: ['Аміак (NH₃)', 'NaOH', 'KOH', 'Ca(OH)₂'], correct: 0 },
+                { q: 'Який pH має кола?', answers: ['~2.5', '~7', '~5', '~9'], correct: 0 },
+                { q: 'Яка кислота є двоосновною?', answers: ['Сірчана (H₂SO₄)', 'Хлоридна', 'Азотна', 'Оцтова'], correct: 0 }
+            ],
+            'winter-animals': [
+                { q: 'Яка тварина може витримати температуру -70°C?', answers: ['Імператорський пінгвін', 'Білий ведмідь', 'Північний олень', 'Песець'], correct: 0 },
+                { q: 'Скільки шарів хутра має білий ведмідь?', answers: ['2', '1', '3', '4'], correct: 0 },
+                { q: 'Яка тварина має найтовстіший шар підшкірного жиру?', answers: ['Морж', 'Тюлень', 'Білий ведмідь', 'Пінгвін'], correct: 0 },
+                { q: 'Яка птаха живе в Антарктиді?', answers: ['Пінгвін', 'Полярна сова', 'Полярна крячка', 'Сніговий гусак'], correct: 0 },
+                { q: 'Яка тварина впадає в сплячку взимку?', answers: ['Бурий ведмідь', 'Білий ведмідь', 'Вовк', 'Лисиця'], correct: 0 },
+                { q: 'Скільки важить новонароджений білий ведмежа?', answers: ['~600 г', '~5 кг', '~2 кг', '~10 кг'], correct: 0 },
+                { q: 'Яка тварина має чорну шкіру під білим хутром?', answers: ['Білий ведмідь', 'Песець', 'Полярний заєць', 'Горностай'], correct: 0 },
+                { q: 'Яка риба живе під льодом Антарктики?', answers: ['Антарктична криголюбка', 'Тріска', 'Оселедець', 'Лосось'], correct: 0 },
+                { q: 'Яка тварина може бачити ультрафіолет?', answers: ['Північний олень', 'Білий ведмідь', 'Песець', 'Полярна сова'], correct: 0 },
+                { q: 'Скільки видів пінгвінів існує?', answers: ['18', '5', '10', '25'], correct: 0 },
+                { q: 'Яка тварина має найбільші роги серед оленів?', answers: ['Лось', 'Північний олень', 'Благородний олень', 'Косуля'], correct: 0 },
+                { q: 'Яка птаха мігрує найдалі?', answers: ['Полярна крячка', 'Гуска', 'Лебідь', 'Журавель'], correct: 0 },
+                { q: 'Яка тварина має найгустіше хутро?', answers: ['Морська видра', 'Песець', 'Білий ведмідь', 'Тюлень'], correct: 0 },
+                { q: 'Скільки може пірнати імператорський пінгвін?', answers: ['До 500 м', 'До 100 м', 'До 50 м', 'До 1000 м'], correct: 0 },
+                { q: 'Яка тварина полює на тюленів?', answers: ['Білий ведмідь', 'Морж', 'Пінгвін', 'Песець'], correct: 0 },
+                { q: 'Яка тварина змінює колір хутра взимку?', answers: ['Горностай', 'Білий ведмідь', 'Песець', 'Вовк'], correct: 0 },
+                { q: 'Скільки важить дорослий морж?', answers: ['До 1500 кг', 'До 500 кг', 'До 300 кг', 'До 2000 кг'], correct: 0 },
+                { q: 'Яка птаха не літає, але плаває?', answers: ['Пінгвін', 'Полярна сова', 'Крячка', 'Гагара'], correct: 0 },
+                { q: 'Яка тварина використовує сніг для збереження тепла?', answers: ['Лемінг', 'Вовк', 'Лисиця', 'Олень'], correct: 0 },
+                { q: 'Яка тварина має найдовші ікла?', answers: ['Морж', 'Тюлень', 'Білий ведмідь', 'Нарвал'], correct: 0 },
+                { q: 'Яка тварина може бігати по воді?', answers: ['Полярна крячка', 'Пінгвін', 'Тюлень', 'Морж'], correct: 0 },
+                { q: 'Скільки яєць відкладає імператорський пінгвін?', answers: ['1', '2', '3', '4'], correct: 0 },
+                { q: 'Яка тварина має найбільший мозок серед ссавців?', answers: ['Кашалот', 'Білий ведмідь', 'Морж', 'Косатка'], correct: 0 },
+                { q: 'Яка тварина живе найдовше в Арктиці?', answers: ['Гренландський кит', 'Білий ведмідь', 'Морж', 'Нарвал'], correct: 0 },
+                { q: 'Яка птаха полює вночі в Арктиці?', answers: ['Полярна сова', 'Пінгвін', 'Крячка', 'Гагара'], correct: 0 },
+                { q: 'Яка тварина будує нори в снігу?', answers: ['Лемінг', 'Вовк', 'Олень', 'Ведмідь'], correct: 0 },
+                { q: 'Скільки може затримувати дихання тюлень?', answers: ['До 2 годин', 'До 30 хв', 'До 10 хв', 'До 5 хв'], correct: 0 },
+                { q: 'Яка тварина має "ріг" на голові?', answers: ['Нарвал', 'Морж', 'Тюлень', 'Кит'], correct: 0 },
+                { q: 'Яка тварина може спати на воді?', answers: ['Морська видра', 'Тюлень', 'Морж', 'Пінгвін'], correct: 0 },
+                { q: 'Яка тварина є символом Арктики?', answers: ['Білий ведмідь', 'Пінгвін', 'Морж', 'Олень'], correct: 0 }
+            ],
+            'metals': [
+                { q: 'Який метал найлегший?', answers: ['Літій', 'Алюміній', 'Магній', 'Натрій'], correct: 0 },
+                { q: 'Який метал найкращий провідник електрики?', answers: ['Срібло', 'Мідь', 'Золото', 'Алюміній'], correct: 0 },
+                { q: 'Який метал рідкий за кімнатної температури?', answers: ['Ртуть', 'Галій', 'Цезій', 'Францій'], correct: 0 },
+                { q: 'Який метал використовують для захисту від корозії?', answers: ['Цинк', 'Мідь', 'Олово', 'Свинець'], correct: 0 },
+                { q: 'Який метал найтвердіший?', answers: ['Хром', 'Залізо', 'Титан', 'Вольфрам'], correct: 0 },
+                { q: 'Який метал має найвищу температуру плавлення?', answers: ['Вольфрам', 'Залізо', 'Титан', 'Молібден'], correct: 0 },
+                { q: 'Який метал використовують в літакобудуванні?', answers: ['Алюміній', 'Залізо', 'Мідь', 'Свинець'], correct: 0 },
+                { q: 'Який метал називають "червоним"?', answers: ['Мідь', 'Залізо', 'Золото', 'Бронза'], correct: 0 },
+                { q: 'Який сплав складається з міді та олова?', answers: ['Бронза', 'Латунь', 'Сталь', 'Дюралюміній'], correct: 0 },
+                { q: 'Який метал використовують для виробництва консервних банок?', answers: ['Олово', 'Алюміній', 'Цинк', 'Свинець'], correct: 0 },
+                { q: 'Який метал магнітний?', answers: ['Залізо', 'Алюміній', 'Мідь', 'Золото'], correct: 0 },
+                { q: 'Який метал використовують для термометрів?', answers: ['Ртуть', 'Галій', 'Свинець', 'Олово'], correct: 0 },
+                { q: 'Який сплав складається з міді та цинку?', answers: ['Латунь', 'Бронза', 'Сталь', 'Мельхіор'], correct: 0 },
+                { q: 'Який метал найдорожчий?', answers: ['Родій', 'Золото', 'Платина', 'Паладій'], correct: 0 },
+                { q: 'Який метал використовують у ювелірних виробах?', answers: ['Золото', 'Залізо', 'Алюміній', 'Цинк'], correct: 0 },
+                { q: 'Який метал додають до сталі для нержавіння?', answers: ['Хром', 'Цинк', 'Олово', 'Свинець'], correct: 0 },
+                { q: 'Який метал використовують для дротів?', answers: ['Мідь', 'Залізо', 'Алюміній', 'Цинк'], correct: 0 },
+                { q: 'Який метал входить до складу чавуну?', answers: ['Залізо', 'Мідь', 'Алюміній', 'Цинк'], correct: 0 },
+                { q: 'Який метал використовують для акумуляторів?', answers: ['Свинець', 'Мідь', 'Цинк', 'Алюміній'], correct: 0 },
+                { q: 'Який метал використовують у фотографії?', answers: ['Срібло', 'Золото', 'Платина', 'Мідь'], correct: 0 },
+                { q: 'Який метал називають "білим золотом"?', answers: ['Платина', 'Срібло', 'Паладій', 'Родій'], correct: 0 },
+                { q: 'Який метал використовують для нагрівальних елементів?', answers: ['Ніхром', 'Мідь', 'Алюміній', 'Залізо'], correct: 0 },
+                { q: 'Який метал найменш реакційноздатний?', answers: ['Золото', 'Срібло', 'Платина', 'Мідь'], correct: 0 },
+                { q: 'Який метал використовують у каталізаторах авто?', answers: ['Платина', 'Залізо', 'Мідь', 'Цинк'], correct: 0 },
+                { q: 'Який метал входить до складу дюралюмінію?', answers: ['Алюміній', 'Залізо', 'Мідь', 'Цинк'], correct: 0 },
+                { q: 'Який метал використовують для покриття дзеркал?', answers: ['Срібло', 'Алюміній', 'Хром', 'Нікель'], correct: 0 },
+                { q: 'Який метал найбільш поширений у земній корі?', answers: ['Алюміній', 'Залізо', 'Кальцій', 'Натрій'], correct: 0 },
+                { q: 'Який метал використовують для монет?', answers: ['Нікель', 'Золото', 'Срібло', 'Всі відповіді'], correct: 3 },
+                { q: 'Який метал горить яскравим білим полум\'ям?', answers: ['Магній', 'Алюміній', 'Цинк', 'Натрій'], correct: 0 },
+                { q: 'Який сплав використовують для паяння?', answers: ['Олово-свинець', 'Мідь-цинк', 'Залізо-вуглець', 'Алюміній-мідь'], correct: 0 }
+            ],
+            'crystals': [
+                { q: 'Яка форма кристалів солі (NaCl)?', answers: ['Куб', 'Призма', 'Піраміда', 'Октаедр'], correct: 0 },
+                { q: 'Який мінерал найтвердіший?', answers: ['Алмаз', 'Корунд', 'Топаз', 'Кварц'], correct: 0 },
+                { q: 'Який мінерал використовують у годинниках?', answers: ['Кварц', 'Алмаз', 'Рубін', 'Сапфір'], correct: 0 },
+                { q: 'Яка твердість алмазу за шкалою Мооса?', answers: ['10', '9', '8', '7'], correct: 0 },
+                { q: 'Який мінерал є основою скла?', answers: ['Кварц (SiO₂)', 'Кальцит', 'Польовий шпат', 'Слюда'], correct: 0 },
+                { q: 'Яка сингонія кристалів снігу?', answers: ['Гексагональна', 'Кубічна', 'Тетрагональна', 'Ромбічна'], correct: 0 },
+                { q: 'Який мінерал "двоїть" зображення?', answers: ['Ісландський шпат', 'Кварц', 'Топаз', 'Берил'], correct: 0 },
+                { q: 'Який дорогоцінний камінь є різновидом корунду?', answers: ['Рубін', 'Смарагд', 'Алмаз', 'Топаз'], correct: 0 },
+                { q: 'Яка формула алмазу?', answers: ['C (вуглець)', 'SiO₂', 'Al₂O₃', 'CaCO₃'], correct: 0 },
+                { q: 'Який мінерал флуоресціює?', answers: ['Флюорит', 'Кварц', 'Кальцит', 'Польовий шпат'], correct: 0 },
+                { q: 'Що таке друза?', answers: ['Група кристалів на основі', 'Одиночний кристал', 'Аморфна речовина', 'Полікристал'], correct: 0 },
+                { q: 'Який мінерал є основою мармуру?', answers: ['Кальцит', 'Кварц', 'Польовий шпат', 'Слюда'], correct: 0 },
+                { q: 'Яка твердість кварцу?', answers: ['7', '6', '8', '5'], correct: 0 },
+                { q: 'Який камінь змінює колір при різному освітленні?', answers: ['Олександрит', 'Рубін', 'Сапфір', 'Смарагд'], correct: 0 },
+                { q: 'Яка формула кальциту?', answers: ['CaCO₃', 'CaSO₄', 'CaF₂', 'Ca₃(PO₄)₂'], correct: 0 },
+                { q: 'Який мінерал використовують для абразивів?', answers: ['Корунд', 'Кварц', 'Кальцит', 'Польовий шпат'], correct: 0 },
+                { q: 'Що таке поліморфізм?', answers: ['Існування речовини в різних кристалічних формах', 'Зміна кольору', 'Розпад кристалу', 'Ріст кристалу'], correct: 0 },
+                { q: 'Який мінерал утворює сталактити?', answers: ['Кальцит', 'Кварц', 'Гіпс', 'Галіт'], correct: 0 },
+                { q: 'Яка формула гіпсу?', answers: ['CaSO₄·2H₂O', 'CaCO₃', 'NaCl', 'SiO₂'], correct: 0 },
+                { q: 'Який камінь називають "сонячним"?', answers: ['Цитрин', 'Рубін', 'Сапфір', 'Аметист'], correct: 0 },
+                { q: 'Що таке ізоморфізм?', answers: ['Заміщення атомів у кристалі', 'Зміна форми', 'Розчинення', 'Плавлення'], correct: 0 },
+                { q: 'Який мінерал є основою граніту?', answers: ['Польовий шпат', 'Кварц', 'Слюда', 'Всі відповіді'], correct: 3 },
+                { q: 'Яка твердість тальку за шкалою Мооса?', answers: ['1', '2', '3', '0'], correct: 0 },
+                { q: 'Який камінь символізує травень?', answers: ['Смарагд', 'Рубін', 'Сапфір', 'Алмаз'], correct: 0 },
+                { q: 'Яка формула смарагду?', answers: ['Be₃Al₂Si₆O₁₈', 'Al₂O₃', 'SiO₂', 'C'], correct: 0 },
+                { q: 'Який мінерал п\'єзоелектричний?', answers: ['Кварц', 'Кальцит', 'Гіпс', 'Галіт'], correct: 0 },
+                { q: 'Що таке псевдоморфоза?', answers: ['Збереження форми при заміні речовини', 'Справжня форма', 'Штучний кристал', 'Розпад'], correct: 0 },
+                { q: 'Який камінь символізує квітень?', answers: ['Алмаз', 'Смарагд', 'Рубін', 'Сапфір'], correct: 0 },
+                { q: 'Яка формула рубіну?', answers: ['Al₂O₃ (з Cr)', 'SiO₂', 'C', 'Be₃Al₂Si₆O₁₈'], correct: 0 },
+                { q: 'Який мінерал найпоширеніший на Землі?', answers: ['Польовий шпат', 'Кварц', 'Кальцит', 'Слюда'], correct: 0 }
+            ],
+            'winter-phenomena': [
+                { q: 'Що викликає північне сяйво?', answers: ['Сонячний вітер', 'Місяць', 'Зірки', 'Вулкани'], correct: 0 },
+                { q: 'На якій висоті виникає північне сяйво?', answers: ['100-300 км', '10-50 км', '1-5 км', '500-1000 км'], correct: 0 },
+                { q: 'Який колір північного сяйва найпоширеніший?', answers: ['Зелений', 'Червоний', 'Синій', 'Фіолетовий'], correct: 0 },
+                { q: 'Що таке "морозний туман"?', answers: ['Туман з крижаних кристалів', 'Звичайний туман', 'Сніг', 'Дощ'], correct: 0 },
+                { q: 'При якій температурі утворюються морозні візерунки?', answers: ['Нижче 0°C', 'Нижче -10°C', 'Нижче -20°C', 'При 0°C'], correct: 0 },
+                { q: 'Що таке "сонячне гало"?', answers: ['Світловий круг навколо Сонця', 'Затемнення', 'Веселка', 'Північне сяйво'], correct: 0 },
+                { q: 'Який газ надає зеленого кольору північному сяйву?', answers: ['Кисень', 'Азот', 'Аргон', 'Гелій'], correct: 0 },
+                { q: 'Що таке "діамантовий пил"?', answers: ['Завислі кристали льоду', 'Сніг', 'Іній', 'Град'], correct: 0 },
+                { q: 'При якій температурі сніг скрипить?', answers: ['Нижче -10°C', 'При 0°C', 'Нижче -30°C', 'Нижче -5°C'], correct: 0 },
+                { q: 'Що таке "снігова блискавка"?', answers: ['Блискавка під час снігопаду', 'Відблиск снігу', 'Північне сяйво', 'Місячне сяйво'], correct: 0 },
+                { q: 'Скільки типів снігових кристалів існує?', answers: ['35+', '6', '10', '100'], correct: 0 },
+                { q: 'Що таке "ожеледь"?', answers: ['Шар льоду на предметах', 'Іній', 'Сніг', 'Град'], correct: 0 },
+                { q: 'При якій температурі утворюється ожеледь?', answers: ['Від 0 до -3°C', 'При -10°C', 'При -20°C', 'При +5°C'], correct: 0 },
+                { q: 'Що таке "крижаний дощ"?', answers: ['Дощ, що замерзає при падінні', 'Град', 'Сніг', 'Іній'], correct: 0 },
+                { q: 'Який колір має "кривавий сніг"?', answers: ['Червоний/рожевий', 'Жовтий', 'Синій', 'Зелений'], correct: 0 },
+                { q: 'Що викликає "кривавий сніг"?', answers: ['Водорості', 'Бактерії', 'Пил', 'Хімікати'], correct: 0 },
+                { q: 'Що таке "морозне землетрус"?', answers: ['Тріскіт землі від морозу', 'Справжній землетрус', 'Лавина', 'Тріск льоду'], correct: 0 },
+                { q: 'Що таке "сонячні собаки" (паргелій)?', answers: ['Яскраві плями біля Сонця', 'Затемнення', 'Північне сяйво', 'Веселка'], correct: 0 },
+                { q: 'При якій вологості утворюється іній?', answers: ['Висока вологість', 'Низька вологість', 'Будь-яка', 'Нульова'], correct: 0 },
+                { q: 'Що таке "бриль" на деревах?', answers: ['Крижана кірка', 'Сніговий покрив', 'Іній', 'Мох'], correct: 0 },
+                { q: 'Скільки триває полярна ніч на полюсі?', answers: ['~6 місяців', '~3 місяці', '~1 місяць', '~9 місяців'], correct: 0 },
+                { q: 'Що таке "білий ураган"?', answers: ['Сильна снігова буря', 'Торнадо', 'Циклон', 'Тайфун'], correct: 0 },
+                { q: 'При якій швидкості вітру оголошують хуртовину?', answers: ['Понад 15 м/с', 'Понад 5 м/с', 'Понад 30 м/с', 'Понад 10 м/с'], correct: 0 },
+                { q: 'Що таке "крижаний туман"?', answers: ['Туман при дуже низьких температурах', 'Звичайний туман', 'Хмари', 'Димка'], correct: 0 },
+                { q: 'Який атмосферний тиск сприяє снігопаду?', answers: ['Низький', 'Високий', 'Нормальний', 'Будь-який'], correct: 0 },
+                { q: 'Що таке "снігова крупа"?', answers: ['Дрібні крижані кульки', 'Великий сніг', 'Град', 'Іній'], correct: 0 },
+                { q: 'При якій температурі сніг стає "мокрим"?', answers: ['Близько 0°C', 'При -10°C', 'При -20°C', 'При +5°C'], correct: 0 },
+                { q: 'Що таке "зимова веселка"?', answers: ['Рідкісне явище через крижані кристали', 'Звичайна веселка', 'Північне сяйво', 'Гало'], correct: 0 },
+                { q: 'Скільки енергії виділяє 1 г снігу при таненні?', answers: ['334 Дж', '100 Дж', '500 Дж', '1000 Дж'], correct: 0 },
+                { q: 'Що таке "сніговий смерч"?', answers: ['Вихор, що підіймає сніг', 'Снігопад', 'Хуртовина', 'Лавина'], correct: 0 }
+            ],
+            'gas-laws': [
+                { q: 'Який закон описує залежність об\'єму від тиску?', answers: ['Закон Бойля-Маріотта', 'Закон Шарля', 'Закон Гей-Люссака', 'Закон Авогадро'], correct: 0 },
+                { q: 'За якої умови об\'єм газу прямо пропорційний температурі?', answers: ['При сталому тиску', 'При сталому об\'ємі', 'При будь-яких умовах', 'В вакуумі'], correct: 0 },
+                { q: 'Яка універсальна газова стала R?', answers: ['8.314 Дж/(моль·К)', '1.38 Дж/(моль·К)', '6.02 Дж/(моль·К)', '22.4 Дж/(моль·К)'], correct: 0 },
+                { q: 'Який об\'єм займає 1 моль газу за н.у.?', answers: ['22.4 л', '24 л', '20 л', '18 л'], correct: 0 },
+                { q: 'Яке рівняння стану ідеального газу?', answers: ['PV = nRT', 'PV = mRT', 'PT = nRV', 'VT = nRP'], correct: 0 },
+                { q: 'Хто відкрив закон про рівні об\'єми газів?', answers: ['Авогадро', 'Бойль', 'Шарль', 'Дальтон'], correct: 0 },
+                { q: 'Що таке парціальний тиск?', answers: ['Тиск окремого газу в суміші', 'Загальний тиск', 'Атмосферний тиск', 'Тиск при н.у.'], correct: 0 },
+                { q: 'Який закон описує суму парціальних тисків?', answers: ['Закон Дальтона', 'Закон Бойля', 'Закон Шарля', 'Закон Авогадро'], correct: 0 },
+                { q: 'Який абсолютний нуль температури?', answers: ['-273.15°C', '-100°C', '0°C', '-200°C'], correct: 0 },
+                { q: 'Що відбувається з тиском при нагріванні газу (V=const)?', answers: ['Збільшується', 'Зменшується', 'Не змінюється', 'Стає нульовим'], correct: 0 },
+                { q: 'Яка формула закону Бойля-Маріотта?', answers: ['P₁V₁ = P₂V₂', 'P₁/T₁ = P₂/T₂', 'V₁/T₁ = V₂/T₂', 'PV = const·T'], correct: 0 },
+                { q: 'Який газ використовували для першого повітряної кулі?', answers: ['Гарячого повітря', 'Водень', 'Гелій', 'Азот'], correct: 0 },
+                { q: 'Що таке ізотермічний процес?', answers: ['Процес при сталій температурі', 'При сталому тиску', 'При сталому об\'ємі', 'Адіабатичний'], correct: 0 },
+                { q: 'Що таке ізобарний процес?', answers: ['Процес при сталому тиску', 'При сталій температурі', 'При сталому об\'ємі', 'Адіабатичний'], correct: 0 },
+                { q: 'Що таке ізохорний процес?', answers: ['Процес при сталому об\'ємі', 'При сталій температурі', 'При сталому тиску', 'Адіабатичний'], correct: 0 },
+                { q: 'Яка одиниця тиску в системі СІ?', answers: ['Паскаль', 'Атмосфера', 'Бар', 'Торр'], correct: 0 },
+                { q: 'Скільки паскалів в 1 атмосфері?', answers: ['101325 Па', '100000 Па', '1000 Па', '10000 Па'], correct: 0 },
+                { q: 'Який газ найлегший?', answers: ['Водень', 'Гелій', 'Метан', 'Азот'], correct: 0 },
+                { q: 'Що таке молярна маса газу?', answers: ['Маса 1 моля газу', 'Маса 1 л газу', 'Маса молекули', 'Густина газу'], correct: 0 },
+                { q: 'Як знайти густину газу?', answers: ['ρ = PM/(RT)', 'ρ = M/V', 'ρ = m/n', 'ρ = PV/T'], correct: 0 },
+                { q: 'Яка молярна маса повітря?', answers: ['~29 г/моль', '~32 г/моль', '~28 г/моль', '~44 г/моль'], correct: 0 },
+                { q: 'Що таке нормальні умови (н.у.)?', answers: ['0°C, 1 атм', '25°C, 1 атм', '20°C, 1 атм', '-273°C, 0 атм'], correct: 0 },
+                { q: 'Який газ важчий за повітря?', answers: ['CO₂', 'H₂', 'He', 'CH₄'], correct: 0 },
+                { q: 'Що відбувається з об\'ємом при підвищенні тиску (T=const)?', answers: ['Зменшується', 'Збільшується', 'Не змінюється', 'Подвоюється'], correct: 0 },
+                { q: 'Яка швидкість молекул газу при вищій температурі?', answers: ['Більша', 'Менша', 'Однакова', 'Нульова'], correct: 0 },
+                { q: 'Що таке середня кінетична енергія молекул?', answers: ['(3/2)kT', '(1/2)mv²', 'PV', 'nRT'], correct: 0 },
+                { q: 'Яка стала Больцмана?', answers: ['1.38×10⁻²³ Дж/К', '6.02×10²³', '8.314 Дж/К', '22.4 л/моль'], correct: 0 },
+                { q: 'Що таке число Авогадро?', answers: ['6.02×10²³', '1.38×10⁻²³', '8.314', '22.4'], correct: 0 },
+                { q: 'Який процес відбувається без теплообміну?', answers: ['Адіабатичний', 'Ізотермічний', 'Ізобарний', 'Ізохорний'], correct: 0 },
+                { q: 'Яка формула закону Шарля?', answers: ['V₁/T₁ = V₂/T₂', 'P₁V₁ = P₂V₂', 'P₁/T₁ = P₂/T₂', 'PV = nRT'], correct: 0 }
+            ],
+            'winter-holidays': [
+                { q: 'Коли святкують Різдво за григоріанським календарем?', answers: ['25 грудня', '7 січня', '1 січня', '31 грудня'], correct: 0 },
+                { q: 'Яке свято євреї відзначають взимку?', answers: ['Ханука', 'Песах', 'Рош ха-Шана', 'Йом Кіпур'], correct: 0 },
+                { q: 'Коли святкують Різдво в Україні за юліанським календарем?', answers: ['7 січня', '25 грудня', '6 січня', '19 січня'], correct: 0 },
+                { q: 'Яке свято відзначають у Китаї замість Нового року?', answers: ['Китайський Новий рік (за місячним календарем)', '1 січня', '25 грудня', '15 січня'], correct: 0 },
+                { q: 'Скільки днів триває Ханука?', answers: ['8', '7', '12', '5'], correct: 0 },
+                { q: 'Яке свято відзначають у Швеції 13 грудня?', answers: ['День Святої Люсії', 'Різдво', 'Новий рік', 'День святого Миколая'], correct: 0 },
+                { q: 'Коли святкують День святого Миколая в Україні?', answers: ['19 грудня', '6 грудня', '25 грудня', '1 січня'], correct: 0 },
+                { q: 'Яка країна є батьківщиною Санта-Клауса?', answers: ['Фінляндія (Лапландія)', 'США', 'Німеччина', 'Велика Британія'], correct: 0 },
+                { q: 'Що таке "Сочельник"?', answers: ['Переддень Різдва', 'Новий рік', 'Водохреща', 'Маланка'], correct: 0 },
+                { q: 'Коли святкують Водохреща в Україні?', answers: ['19 січня', '6 січня', '7 січня', '14 січня'], correct: 0 },
+                { q: 'Яке свято японці відзначають 1 січня?', answers: ['Осьогацу', 'Хінамацурі', 'Танабата', 'Обон'], correct: 0 },
+                { q: 'Що традиційно їдять на Святвечір в Україні?', answers: ['Кутю', 'Борщ', 'Вареники', 'Голубці'], correct: 0 },
+                { q: 'Скільки страв готують на Святвечір?', answers: ['12', '7', '9', '6'], correct: 0 },
+                { q: 'Яке свято відзначають в Індії взимку?', answers: ['Дівалі', 'Холі', 'Ракша-бандан', 'Наваратрі'], correct: 0 },
+                { q: 'Коли відзначають Старий Новий рік?', answers: ['13-14 січня', '31 грудня', '1 січня', '7 січня'], correct: 0 },
+                { q: 'Яка традиція пов\'язана з омелою?', answers: ['Цілуватися під омелою', 'Дарувати подарунки', 'Співати колядки', 'Запалювати свічки'], correct: 0 },
+                { q: 'Що символізує менора на Хануку?', answers: ['Диво з оливковою олією', 'Сонце', 'Місяць', 'Зірки'], correct: 0 },
+                { q: 'Яке свято відзначають у Шотландії 31 грудня?', answers: ['Хогманай', 'Різдво', 'День святого Андрія', 'Бернс найт'], correct: 0 },
+                { q: 'Коли святкують Три Королі (Богоявлення)?', answers: ['6 січня', '1 січня', '25 грудня', '19 січня'], correct: 0 },
+                { q: 'Яка традиція пов\'язана з Маланкою?', answers: ['Переодягання та колядування', 'Купання в ополонці', 'Пісний обід', 'Запалювання свічок'], correct: 0 },
+                { q: 'Що таке адвент?', answers: ['Період очікування Різдва', 'Різдвяний обід', 'Новорічна ніч', 'Святкування Хануки'], correct: 0 },
+                { q: 'Скільки тижнів триває адвент?', answers: ['4', '3', '2', '6'], correct: 0 },
+                { q: 'Яке свято відзначають в Ірані 21 грудня?', answers: ['Ялда (зимове сонцестояння)', 'Навруз', 'Рамадан', 'Ід аль-Фітр'], correct: 0 },
+                { q: 'Що символізує ялинка на Різдво?', answers: ['Вічне життя', 'Багатство', 'Здоров\'я', 'Щастя'], correct: 0 },
+                { q: 'Яке свято африканські американці відзначають 26 грудня?', answers: ['Кванза', 'Різдво', 'Новий рік', 'Ханука'], correct: 0 },
+                { q: 'Скільки днів триває Кванза?', answers: ['7', '8', '12', '5'], correct: 0 },
+                { q: 'Яка традиційна страва в Японії на Новий рік?', answers: ['Мочі (рисові коржі)', 'Суші', 'Рамен', 'Удон'], correct: 0 },
+                { q: 'Коли святкують Імболк у кельтській традиції?', answers: ['1-2 лютого', '21 грудня', '1 січня', '25 грудня'], correct: 0 },
+                { q: 'Яке свято відзначають у Росії 23 лютого?', answers: ['День захисника Вітчизни', 'Різдво', 'Масляна', 'День Перемоги'], correct: 0 },
+                { q: 'Що символізують свічки на адвент-вінку?', answers: ['Тижні до Різдва', 'Місяці', 'Дні', 'Апостолів'], correct: 0 }
+            ]
+        };
+
+        // ==================== ЗМІННІ ГРИ ====================
+        let currentGame = null;
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        // ==================== ФУНКЦІЇ ГРИ ====================
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function startGame(gameId) {
+            currentGame = gameId;
+            currentQuestions = shuffleArray(gameQuestions[gameId]).slice(0, 30);
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+
+            const gameTitles = {
+                'molar-mass': '⚗️ Молярна Маса: Майстер',
+                'elements': '🧪 Знавець Елементів',
+                'equations': '⚖️ Балансування Рівнянь',
+                'winter-facts': '❄️ Зимова Вікторина',
+                'organic': '🔬 Органічна Хімія',
+                'acids-bases': '💧 Кислоти та Основи',
+                'winter-animals': '🐧 Зимові Тварини',
+                'metals': '🥇 Світ Металів',
+                'crystals': '💎 Кристали та Мінерали',
+                'winter-phenomena': '🌨️ Зимові Явища',
+                'gas-laws': '💨 Газові Закони',
+                'winter-holidays': '🎄 Зимові Свята Світу'
+            };
+
+            document.getElementById('gameTitle').textContent = gameTitles[gameId];
+            document.getElementById('gameModal').classList.add('active');
+            document.getElementById('gameScreen').style.display = 'block';
+            document.getElementById('resultsScreen').classList.remove('active');
+
+            showQuestion();
+        }
+
+        function showQuestion() {
+            answered = false;
+            const question = currentQuestions[currentQuestionIndex];
+            
+            document.getElementById('questionNum').textContent = currentQuestionIndex + 1;
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('progressFill').style.width = ((currentQuestionIndex + 1) / 30 * 100) + '%';
+            document.getElementById('questionText').textContent = question.q;
+            document.getElementById('nextBtn').classList.remove('visible');
+
+            const answersGrid = document.getElementById('answersGrid');
+            answersGrid.innerHTML = '';
+
+            // Перемішуємо відповіді
+            const answers = question.answers.map((answer, index) => ({ answer, isCorrect: index === question.correct }));
+            const shuffledAnswers = shuffleArray(answers);
+
+            shuffledAnswers.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = String.fromCharCode(65 + index) + '. ' + item.answer;
+                btn.dataset.correct = item.isCorrect;
+                btn.onclick = () => selectAnswer(btn);
+                answersGrid.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(btn) {
+            if (answered) return;
+            answered = true;
+
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach(b => b.classList.add('disabled'));
+
+            if (btn.dataset.correct === 'true') {
+                btn.classList.add('correct');
+                score++;
+                document.getElementById('currentScore').textContent = score;
+            } else {
+                btn.classList.add('wrong');
+                buttons.forEach(b => {
+                    if (b.dataset.correct === 'true') {
+                        b.classList.add('correct');
+                    }
+                });
+            }
+
+            document.getElementById('nextBtn').classList.add('visible');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex >= 30) {
+                showResults();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('resultsScreen').classList.add('active');
+
+            const percentage = (score / 30) * 100;
+            let icon, message;
+
+            if (percentage >= 90) {
+                icon = '🏆';
+                message = 'Неймовірно! Ти справжній експерт!';
+            } else if (percentage >= 70) {
+                icon = '🥇';
+                message = 'Чудовий результат! Так тримати!';
+            } else if (percentage >= 50) {
+                icon = '🥈';
+                message = 'Непогано! Є куди рости!';
+            } else if (percentage >= 30) {
+                icon = '🥉';
+                message = 'Потрібно ще попрактикуватись!';
+            } else {
+                icon = '📚';
+                message = 'Не здавайся! Спробуй ще раз!';
+            }
+
+            document.getElementById('resultsIcon').textContent = icon;
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('resultsMessage').textContent = message;
+            document.getElementById('correctCount').textContent = score;
+            document.getElementById('wrongCount').textContent = 30 - score;
+        }
+
+        function restartGame() {
+            startGame(currentGame);
+        }
+
+        function closeGame() {
+            document.getElementById('gameModal').classList.remove('active');
+        }
+
+        // Закриття модального вікна по кліку поза ним
+        document.getElementById('gameModal').addEventListener('click', (e) => {
+            if (e.target.id === 'gameModal') {
+                closeGame();
+            }
+        });
+
+        // Enter для перевірки формули
+        document.getElementById('formulaInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                calculateMolarMass();
+            }
+        });
+
+        // Плавна прокрутка
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
